@@ -34,11 +34,15 @@ Classe	Objeto	Quantidade	Treino	Validação	Teste
 Total		80 imagens	64	8	8 *
 
 
+## 📦 Dataset
+
+As 80 imagens rotuladas estão nesta [pasta do Google Drive](https://drive.google.com/drive/folders/1EcCMwtKdspceaPWTzK_MMad4mzTS7vnD?usp=sharing).
+
 ## 📁 Estrutura de pastas
 ```
-farmtech-fase6/
+farmtech-yolo-vision/
 │
-├── 📓 Pedrogustavofrancanmoreira_rm568262_pbl_fase6.ipynb
+├── 📓 yolo_vision.ipynb
 │   └── Notebook Jupyter com toda a solução (Entregas 1 e 2)
 │       ├── Entrega 1: YOLOv5 Customizado (30 e 60 épocas)
 │       ├── Entrega 2: YOLO Tradicional + CNN do Zero
@@ -46,9 +50,6 @@ farmtech-fase6/
 │
 ├── 📄 README.md
 │   └── Este arquivo (documentação do projeto)
-│
-├── 📝 farmtech_dataset.yaml
-│   └── Arquivo de configuração do dataset para YOLOv5
 │
 ├── 📁 document/
 │   ├── README.md (documentação adicional)
@@ -65,9 +66,6 @@ farmtech-fase6/
 │
 ├── 📁 src/
 │   └── Código-fonte adicional
-│
-├── 📄 link para acesso ao drive.txt
-│   └── Link para a pasta do dataset no Google Drive
 │
 ├── 📄 .gitignore
 │   └── Arquivos ignorados pelo Git
