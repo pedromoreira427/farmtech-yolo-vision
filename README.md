@@ -1,200 +1,55 @@
-# FIAP - Faculdade de Informática e Administração Paulista
+# Detecção de animais com YOLOv5: fine-tuning vs. modelo pré-treinado vs. CNN do zero
 
-<p align="center">
-<a href= "https://www.fiap.com.br/"><img src="assets/logo-fiap.png" alt="FIAP - Faculdade de Informática e Admnistração Paulista" border="0" width=40% height=40%></a>
-</p>
+**Compara três abordagens de visão computacional no mesmo dataset rotulado à mão (gatos e cachorros, cenário de controle de acesso em fazendas): YOLOv5 com fine-tuning, YOLO com pesos COCO e uma CNN treinada do zero.**
 
-<br>
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white) ![YOLOv5](https://img.shields.io/badge/YOLOv5-00FFFF?style=flat-square&logo=yolo&logoColor=black) ![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=flat-square&logo=tensorflow&logoColor=white) ![Google Colab](https://img.shields.io/badge/Google%20Colab-F9AB00?style=flat-square&logo=googlecolab&logoColor=white)
 
-# Nome do projeto
+## ✨ Destaques
 
-## Nome do grupo
+- **Dataset próprio:** 80 imagens anotadas com bounding boxes no Make Sense AI e divididas em treino, validação e teste (64 / 8 / 8).
+- **Fine-tuning do YOLOv5s:** o mAP@0.5 na validação subiu de **0,585 (30 épocas) para 0,859 (60 épocas)**.
+- **Comparação de abordagens:** o YOLO customizado localiza e classifica o animal; o YOLO com pesos COCO funciona sem treino; a CNN do zero só classifica e ficou em 62,5% de acurácia no teste.
+- **Análise de trade-offs:** custo de rotulação, tempo de treino, velocidade de inferência e risco de overfitting em dataset pequeno.
 
-## 👨‍🎓 Integrantes: 
-- <a >Pedro Gustavo França Moreira 
+## 📈 Resultados (validação, 8 imagens)
 
-## 👩‍🏫 Professores:
-### Coordenador(a)
-- <a href="https://www.linkedin.com/company/inova-fusca">Andre Godoi </a>
+| Modelo | Precisão | Recall | mAP@0.5 | mAP@0.5:0.95 |
+|---|---|---|---|---|
+| YOLOv5s, 30 épocas | 0,649 | 0,615 | 0,585 | 0,307 |
+| YOLOv5s, 60 épocas | 0,757 | 0,732 | **0,859** | 0,628 |
 
-
-## 📜 Descrição
-
-*Contexto do Projeto
-A FarmTech Solutions está expandindo seus serviços de IA para além do agronegócio. Entre os novos projetos, a empresa passou a atuar na área de visão computacional, oferecendo soluções para saúde animal, segurança patrimonial, controle de acesso e análise de documentos.
-
-Neste notebook, demonstramos para um cliente fictício da FarmTech como funciona um sistema completo de visão computacional na prática, utilizando o framework YOLOv5 para detecção de objetos.
-
-Cenário Escolhido: Detecção de Gatos vs Cachorros
-Escolhemos um cenário de saúde animal e controle de acesso em fazendas — identificar automaticamente se o animal presente é um gato ou um cachorro. Isso pode ser integrado a câmeras em portões, canis ou clínicas veterinárias parceiras da FarmTech.
-
-Classe	Objeto	Quantidade	Treino	Validação	Teste
-0	Gato (cat)	40 imagens	32	4	4
-1	Cachorro (dog)	40 imagens	32	4	4
-Total		80 imagens	64	8	8 *
-
+O conjunto de avaliação é muito pequeno (8 imagens), então os números servem para comparar as abordagens entre si, não como estimativa de desempenho em produção.
 
 ## 📦 Dataset
 
-As 80 imagens rotuladas estão nesta [pasta do Google Drive](https://drive.google.com/drive/folders/1EcCMwtKdspceaPWTzK_MMad4mzTS7vnD?usp=sharing).
+As imagens e os rótulos estão nesta [pasta do Google Drive](https://drive.google.com/drive/folders/1EcCMwtKdspceaPWTzK_MMad4mzTS7vnD?usp=sharing).
 
-## 📁 Estrutura de pastas
-```
-farmtech-yolo-vision/
-│
-├── 📓 yolo_vision.ipynb
-│   └── Notebook Jupyter com toda a solução (Entregas 1 e 2)
-│       ├── Entrega 1: YOLOv5 Customizado (30 e 60 épocas)
-│       ├── Entrega 2: YOLO Tradicional + CNN do Zero
-│       └── Análise comparativa final
-│
-├── 📄 README.md
-│   └── Este arquivo (documentação do projeto)
-│
-├── 📁 document/
-│   ├── README.md (documentação adicional)
-│   └── Outros documentos do projeto
-│
-├── 📁 config/
-│   └── Arquivos de configuração
-│
-├── 📁 assets/
-│   └── Imagens e recursos visuais
-│
-├── 📁 scripts/
-│   └── Scripts auxiliares (se necessário)
-│
-├── 📁 src/
-│   └── Código-fonte adicional
-│
-├── 📄 .gitignore
-│   └── Arquivos ignorados pelo Git
-│
-└── 📄 .gitattributes
-    └── Configurações de atributos do Git
-````
+| Classe | Imagens | Treino | Validação | Teste |
+|---|---|---|---|---|
+| 0, gato | 40 | 32 | 4 | 4 |
+| 1, cachorro | 40 | 32 | 4 | 4 |
 
-=== ESTRUTURA DO DATASET NO GOOGLE DRIVE ===
-```
-FarmTech_Fase6/
-│
-├── dataset/
-│   ├── images/
-│   │   ├── train/          ← 64 imagens (32 gatos + 32 cachorros)
-│   │   │   ├── cat_001.jpg
-│   │   │   ├── cat_002.jpg
-│   │   │   │   ...
-│   │   │   ├── dog_001.jpg
-│   │   │   ├── dog_002.jpg
-│   │   │   └── ...
-│   │   ├── val/            ← 8 imagens (4 gatos + 4 cachorros)
-│   │   │   ├── cat_033.jpg
-│   │   │   ├── cat_034.jpg
-│   │   │   ├── dog_033.jpg
-│   │   │   └── dog_034.jpg
-│   │   └── test/           ← 8 imagens (4 gatos + 4 cachorros)
-│   │       ├── cat_037.jpg
-│   │       ├── cat_038.jpg
-│   │       ├── dog_037.jpg
-│   │       └── dog_038.jpg
-│   │
-│   └── labels/
-│       ├── train/          ← 64 arquivos .txt (anotações YOLO)
-│       │   ├── cat_001.txt
-│       │   ├── cat_002.txt
-│       │   │   ...
-│       │   ├── dog_001.txt
-│       │   ├── dog_002.txt
-│       │   └── ...
-│       └── val/            ← 8 arquivos .txt
-│           ├── cat_033.txt
-│           ├── cat_034.txt
-│           ├── dog_033.txt
-│           └── dog_034.txt
-│
-└── resultados/
-    ├── farmtech_30ep/      ← Resultados do treino com 30 épocas
-    │   ├── weights/
-    │   │   └── best.pt
-    │   ├── results.csv
-    │   ├── confusion_matrix.png
-    │   ├── F1_curve.png
-    │   ├── PR_curve.png
-    │   └── results.png
-    │
-    ├── farmtech_60ep/      ← Resultados do treino com 60 épocas
-    │   ├── weights/
-    │   │   └── best.pt
-    │   ├── results.csv
-    │   ├── confusion_matrix.png
-    │   ├── F1_curve.png
-    │   ├── PR_curve.png
-    │   └── results.png
-    │
-    ├── teste_30ep/         ← Detecções nas imagens de teste (30ep)
-    │   ├── cat_037.jpg
-    │   ├── cat_038.jpg
-    │   ├── dog_037.jpg
-    │   └── dog_038.jpg
-    │
-    ├── teste_60ep/         ← Detecções nas imagens de teste (60ep)
-    │   ├── cat_037.jpg
-    │   ├── cat_038.jpg
-    │   ├── dog_037.jpg
-    │   └── dog_038.jpg
-    │
-    ├── dataset_cnn/
-    │   ├── train/
-    │   │   ├── cat/        ← 32 imagens de gato
-    │   │   └── dog/        ← 32 imagens de cachorro
-    │   ├── val/
-    │   │   ├── cat/        ← 4 imagens de gato
-    │   │   └── dog/        ← 4 imagens de cachorro
-    │   └── test/
-    │       ├── cat/        ← 4 imagens de gato
-    │       └── dog/        ← 4 imagens de cachorro
-    │
-    ├── cnn_melhor_modelo.h5
-    ├── cnn_treinamento.png
-    ├── cnn_confusion_matrix.png
-    ├── cnn_predicoes_teste.png
-    ├── comparativo_30_60_epocas.png
-    ├── comparativo_final.png
-    └── farmtech_dataset.yaml
-```
+## 🔧 Como executar
 
-## 🔧 Como executar o código
+1. Copie a pasta do Drive para `MyDrive/FarmTech_Fase6/`.
+2. Abra `yolo_vision.ipynb` no Google Colab e ative a GPU (*Ambiente de execução → Alterar o tipo → T4 GPU*).
+3. Execute as células em ordem. O notebook clona o YOLOv5, treina com 30 e 60 épocas, roda o YOLO pré-treinado e a CNN e gera os comparativos.
 
-*Como Executar
-Pré-requisitos
-Conta Google (para Google Colab + Drive)
-GPU ativada no Colab: `Runtime → Change runtime type → T4 GPU`
-Passo a Passo
-1. Clone o repositório
-```bash
-git clone https://github.com/seu-usuario/farmtech-fase6.git
-```
-2. Organize suas imagens no Google Drive
-```
-MyDrive/FarmTech_Fase6/
-├── dataset/images/train/   ← suas 64 imagens (nomeadas cat_*.jpg e dog_*.jpg)
-├── dataset/images/val/     ← suas 8 imagens de validação
-├── dataset/images/test/    ← suas 8 imagens de teste
-└── dataset/labels/train/   ← labels .txt exportados do Make Sense AI
-```
-3. Abra o notebook no Google Colab
-![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)
-4. Execute as células em ordem — o notebook está organizado em seções com comentários detalhados em cada célula.
+## ⚠️ Limitações
+
+- 80 imagens é pouco para produção; o próximo passo seria ampliar o dataset e usar data augmentation.
+- Avaliação em poucas imagens, sem validação cruzada.
+
 ---
-*
 
+## 🎓 Contexto acadêmico
 
-## 🗃 Histórico de lançamentos
+Projeto do curso de Inteligência Artificial da FIAP (FarmTech Solutions, Fase 6). Coordenador: André Godoi.
 
-* 01/05/2026 * 
+## 👤 Autor
 
-## 📋 Licença
+**Pedro Gustavo França Moreira** · [LinkedIn](https://www.linkedin.com/in/pedrogu-moreira) · [GitHub](https://github.com/pedromoreira427)
 
-<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"><p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><a property="dct:title" rel="cc:attributionURL" href="https://github.com/agodoi/template">MODELO GIT FIAP</a> por <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://fiap.com.br">Fiap</a> está licenciado sobre <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International</a>.</p>
+## 📄 Licença
 
-
+Código sob licença [MIT](LICENSE).
